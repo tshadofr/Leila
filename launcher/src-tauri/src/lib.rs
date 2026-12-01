@@ -75,7 +75,7 @@ fn set_install_dir(path: String, shared: State<Arc<Shared>>) -> Result<View, Str
     let mut cfg = Config::load();
     let dir = PathBuf::from(path);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    cfg.install_dir = if dir.file_name().is_some_and(|n| n.eq_ignore_ascii_case("leila")) { dir } else { dir.join("Leila") };
+    cfg.install_dir = dir;
     cfg.preloaded = None;
     cfg.save()?;
     Ok(view(&shared))
