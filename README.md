@@ -38,6 +38,7 @@ Leila does not include the game or any of its files. You need your own copy.
 
 - One portable exe, no installer. Point it once at your game folder.
 - Shaders are translated before the first start, with progress shown, and again only when an update changes the shader translator. Pipelines your runs used while loading are built ahead too; the rest are built the first time the game meets them.
+- **Build all pipelines**, in the Engine tab of Settings, runs the same preload over every recorded pipeline for a long warm-up you start yourself (normally only needed once). It can take hours and needs free disk space, does not start the game, and is off unless you ask for it.
 - Graphics settings are written into the game's `settings.xml` before every start (the game writes its defaults back when it closes).
 - NVIDIA DLSS files are downloaded from NVIDIA's own Streamline release when they are needed.
 - On Windows 10, Microsoft's Direct3D 12 runtime (Agility SDK) is fetched once, since Windows 10's own runtime refuses the game's translated shaders.
@@ -102,7 +103,7 @@ The launcher can show cover art from `launcher\src\assets\local\cover.*` and `he
 
 1. **First start.** The engine is unpacked to the install folder (`%LOCALAPPDATA%\Leila` by default, changeable in the Library). DLSS files are fetched on NVIDIA RTX cards, and the Direct3D 12 runtime on Windows 10.
 2. **Settings.** Your choices go into the game's `settings.xml` and into the engine's switches.
-3. **Preload.** The game's shaders are translated and the pipelines from earlier runs are built. `engine\translator-key.ps1` fingerprints the translator's source when the engine is built, and the preload runs again only when that fingerprint changes.
+3. **Preload.** The game's shaders are translated and the pipelines from earlier runs are built. `engine\translator-key.ps1` fingerprints the translator's source when the engine is built, and the preload runs again only when that fingerprint changes. In the Engine tab of Settings, **Build all pipelines** uses the full recorded list instead of only the ones used while loading; that is a much longer warm-up you start yourself, normally only needed once.
 4. **Play.** The game starts through the engine. The first start of a new engine version restarts once after it loads.
 
 Launcher settings are in `%APPDATA%\Leila\config.json`. Logs are in the install folder under `logs`.

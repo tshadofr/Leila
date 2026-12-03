@@ -99,6 +99,7 @@ export const api = {
   fix: (id: string) => invoke<void>("fix", { id }),
   launch: () => invoke<void>("launch"),
   stop: () => invoke<void>("stop"),
+  fullPreload: () => invoke<void>("full_preload"),
   preloadAgain: () => invoke<View>("preload_again"),
   openFolder: (which: string) => invoke<void>("open_folder", { which }),
   checkUpdate: () => invoke<Update | null>("check_update"),

@@ -1,5 +1,5 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { FolderSearch } from "lucide-react";
+import { FolderSearch, Wrench } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Backdrop } from "./components/Backdrop";
@@ -25,6 +25,7 @@ export default function App() {
   const [buildError, setBuildError] = useState("");
   const [prereqs, setPrereqs] = useState(false);
   const [credits, setCredits] = useState(false);
+  const [fullPreload, setFullPreload] = useState(false);
   const [notice, setNotice] = useState("");
   const saveTimer = useRef<number | undefined>(undefined);
 
@@ -39,8 +40,8 @@ export default function App() {
         setStatus(s);
         if (s.state === "idle" || s.state === "error") {
           setProgress(null);
-          refresh();
         }
+        refresh();
       }),
     ];
     const block = (e: MouseEvent) => e.preventDefault();
@@ -101,6 +102,25 @@ export default function App() {
     }
   };
 
+  const startFullPreload = async () => {
+    const previousScreen = screen;
+    const previousStatus = status;
+    const previousProgress = progress;
+    setFullPreload(false);
+    setScreen("play");
+    setStatus({ state: "preparing", message: "Building all pipelines" });
+    setProgress({ stage: "preload", label: "Building all pipelines", detail: "", current: 0, total: 0 });
+    try {
+      await api.fullPreload();
+    } catch (e) {
+      setScreen(previousScreen);
+      setStatus(previousStatus);
+      setProgress(previousProgress);
+      setNotice(String(e));
+      refresh();
+    }
+  };
+
   const applyPreset = async (name: string) => {
     if (!view) return;
     const graphics = await api.preset(name);
@@ -154,10 +174,12 @@ export default function App() {
                     <Settings
                       view={view}
                       report={report}
+                      busy={status.state === "preparing" || status.state === "running"}
                       onChange={changeOptions}
                       onPreset={(n) => void applyPreset(n)}
                       onRecommended={() => void applyRecommended()}
                       onPreloadAgain={() => void api.preloadAgain().then(setView).then(() => setNotice("Shaders will be preloaded on the next launch"))}
+                      onFullPreload={() => setFullPreload(true)}
                       onOpen={(w) => void api.openFolder(w).catch((e) => setNotice(String(e)))}
                       onCredits={() => setCredits(true)}
                     />
@@ -176,6 +198,18 @@ export default function App() {
               {buildError && <p className="inline-notice error">{buildError}</p>}
               <button className="primary-button" onClick={() => void pickBuild()}>
                 <FolderSearch size={15} /> Choose folder
+              </button>
+            </div>
+          </Dialog>
+        )}
+
+        {fullPreload && (
+          <Dialog title="Build all pipelines" onClose={() => setFullPreload(false)}>
+            <div className="dialog-body">
+              <p>This builds every pipeline Leila has recorded, not only the smaller set used while loading. It can take hours and needs free disk space.</p>
+              <p className="muted">The game does not start. You can cancel while it runs. Saves and settings are not changed; new pipelines are added to the existing cache.</p>
+              <button className="primary-button" onClick={() => void startFullPreload()}>
+                <Wrench size={15} /> Start full warm-up
               </button>
             </div>
           </Dialog>

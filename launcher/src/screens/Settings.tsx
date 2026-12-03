@@ -76,19 +76,23 @@ function Range({ value, min, max, step, onChange, format }: { value: number; min
 export function Settings({
   view,
   report,
+  busy,
   onChange,
   onPreset,
   onRecommended,
   onPreloadAgain,
+  onFullPreload,
   onOpen,
   onCredits,
 }: {
   view: View;
   report: Report | null;
+  busy: boolean;
   onChange: (o: Options) => void;
   onPreset: (name: string) => void;
   onRecommended: () => void;
   onPreloadAgain: () => void;
+  onFullPreload: () => void;
   onOpen: (which: string) => void;
   onCredits: () => void;
 }) {
@@ -381,6 +385,12 @@ export function Settings({
                     <button className="settings-link" onClick={onPreloadAgain}>
                       Rebuild shaders <RefreshCw size={15} />
                     </button>
+                    <button className="settings-link" onClick={onFullPreload} disabled={busy}>
+                      Build all pipelines <Wrench size={15} />
+                    </button>
+                    <p className="card-description">
+                      Builds every recorded pipeline instead of only the ones used while loading. It can take hours and needs free disk space. The game does not start.
+                    </p>
                     <button className="settings-link" onClick={() => onOpen("install")}>
                       Open install folder <FolderOpen size={15} />
                     </button>

@@ -137,6 +137,20 @@ fn stop(shared: State<Arc<Shared>>) {
 }
 
 #[tauri::command]
+fn full_preload(app: AppHandle, shared: State<Arc<Shared>>) -> Result<(), String> {
+    {
+        let mut busy = shared.busy.lock().unwrap();
+        if *busy {
+            return Err("Wait for the game, preload or update to finish first.".into());
+        }
+        *busy = true;
+    }
+    let shared = shared.inner().clone();
+    std::thread::spawn(move || launch::full_preload(app, shared));
+    Ok(())
+}
+
+#[tauri::command]
 fn preload_again(shared: State<Arc<Shared>>) -> Result<View, String> {
     let mut cfg = Config::load();
     cfg.preloaded = None;
@@ -209,6 +223,7 @@ pub fn run() {
             fix,
             launch,
             stop,
+            full_preload,
             preload_again,
             open_folder,
             check_update,

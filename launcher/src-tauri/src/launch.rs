@@ -206,11 +206,15 @@ fn log_file(cfg: &Config, kind: &str) -> Result<(std::path::PathBuf, std::fs::Fi
     Ok((path, file))
 }
 
-fn preload(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs, game_dir: &Path) -> Result<(), String> {
+fn preload(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs, game_dir: &Path, all: bool) -> Result<(), String> {
     let exe = engine::exe(&cfg.install_dir);
-    let (_, mut log) = log_file(cfg, "preload")?;
+    let (_, mut log) = log_file(cfg, if all { "preload-all" } else { "preload" })?;
     let mut cmd = command(cfg, specs, &exe);
-    cmd.arg("preload").arg(game_dir).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.arg("preload").arg(game_dir);
+    if all {
+        cmd.env("VICTORY_PRELOAD_ALL", "1");
+    }
+    cmd.stdout(Stdio::piped()).stderr(Stdio::null());
     let mut child = cmd.spawn().map_err(|e| format!("could not start the engine: {e}"))?;
     let stdout = child.stdout.take().ok_or("no output from the engine")?;
     *shared.child.lock().unwrap() = Some(child);
@@ -221,6 +225,7 @@ fn preload(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs
     let library_total = Regex::new(r"^into the pipeline library: (\d+) pipelines").unwrap();
     let library = Regex::new(r"^(\d+) of (\d+) in the library").unwrap();
     let mut pipelines_total = 0u64;
+    let pipelines_label = if all { "Building all pipelines" } else { "Building pipelines" };
     emit_progress(app, "preload", "Translating shaders", "Starting".into(), 0, 0);
     for line in BufReader::new(stdout).lines().map_while(Result::ok) {
         let _ = writeln!(log, "{line}");
@@ -230,10 +235,10 @@ fn preload(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs
             emit_progress(app, "preload", "Translating shaders", format!("{n} shaders translated so far (about 25,800 in all)"), n, 0);
         } else if let Some(c) = to_make.captures(line) {
             pipelines_total = c[1].parse().unwrap_or(0);
-            emit_progress(app, "preload", "Building pipelines", format!("0 of {pipelines_total}"), 0, pipelines_total);
+            emit_progress(app, "preload", pipelines_label, format!("0 of {pipelines_total}"), 0, pipelines_total);
         } else if let Some(c) = made.captures(line) {
             let (n, t): (u64, u64) = (c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(pipelines_total));
-            emit_progress(app, "preload", "Building pipelines", format!("{n} of {t}"), n, t);
+            emit_progress(app, "preload", pipelines_label, format!("{n} of {t}"), n, t);
         } else if let Some(c) = library_total.captures(line) {
             let t: u64 = c[1].parse().unwrap_or(0);
             emit_progress(app, "preload", "Storing loading pipelines", format!("0 of {t}"), 0, t);
@@ -320,6 +325,40 @@ pub fn run(app: AppHandle, shared: Arc<Shared>) {
     }
 }
 
+pub fn full_preload(app: AppHandle, shared: Arc<Shared>) {
+    let result = full_preload_steps(&app, &shared);
+    *shared.busy.lock().unwrap() = false;
+    match result {
+        Ok(()) => emit_status(&app, "idle", "All pipelines are ready"),
+        Err(e) => emit_status(&app, "error", e),
+    }
+}
+
+fn full_preload_steps(app: &AppHandle, shared: &Shared) -> Result<(), String> {
+    let cfg = Config::load();
+    let game_dir = cfg.game_dir.clone().ok_or("Add your build first.")?;
+    if !game_dir.join(GAME_EXE).is_file() {
+        return Err(format!("{GAME_EXE} is no longer in the build folder."));
+    }
+
+    engine::unpack(&cfg.install_dir)?;
+
+    let specs = system::specs();
+    if wants_dlss(&cfg, &specs) && !download::streamline_ready(&streamline_dir(&cfg)) {
+        return Err("Start Leila once so it can fetch the DLSS files, then try the full warm-up again.".into());
+    }
+    let core = engine::dir(&cfg.install_dir).join("D3D12").join("D3D12Core.dll");
+    if specs.os_build < 22000 && !core.is_file() {
+        return Err("Start Leila once so it can install Microsoft's Direct3D 12 runtime, then try the full warm-up again.".into());
+    }
+
+    emit_status(app, "preparing", "Building all pipelines. This can take a long time.");
+    preload(app, shared, &cfg, &specs, &game_dir, true)?;
+    let mut cfg = Config::load();
+    cfg.preloaded = Some(engine::translator().unwrap_or_default());
+    cfg.save()
+}
+
 fn steps(app: &AppHandle, shared: &Shared) -> Result<(), String> {
     let mut cfg = Config::load();
     let game_dir = cfg.game_dir.clone().ok_or("Add your build first.")?;
@@ -370,7 +409,7 @@ fn steps(app: &AppHandle, shared: &Shared) -> Result<(), String> {
     let done = cfg.preloaded.as_deref().is_some_and(|p| p == translator || p == version);
     if !done {
         emit_status(app, "preparing", "Preloading shaders. The first time takes a while.");
-        preload(app, shared, &cfg, &specs, &game_dir)?;
+        preload(app, shared, &cfg, &specs, &game_dir, false)?;
         cfg = Config::load();
         cfg.preloaded = Some(translator);
         cfg.save()?;
