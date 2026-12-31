@@ -1,0 +1,170 @@
+# Third-Party & Upstream Attribution
+
+Tequila is free and open-source software distributed under the GNU General Public License v3.0 or later ([LICENSE](LICENSE)).
+In addition to Tequila's own development (**recompdev**, **Xmarc**), Tequila builds upon and adapts code and fixes from the following upstream open-source projects and community contributors:
+
+## Upstream Projects
+- **VODKA** (`skuza-oss/vodka`, up to v0.8.1, GPL-3.0-or-later): base runtime, D3D12 translation layer, shader translator, launcher foundation and its translation system, v0.8.0/v0.8.1 memory, CPU and audio work, 8–10 GB VRAM pool and copy-slab fixes, non-blocking logging, and frame-limit defaults.
+- **larp-more-better (LMB)** (up to v0.7.0, GPL-3.0-or-later): stability and crash guards (`crashguard`, `recguard`, `rtultra`, WDDM paging-stall watchdog), visual safety clamps, native ray-tile sorting fixes, whole-refresh VSync, lock-free 64 KiB shadow radix page table, the ray-tile sort group wait and the weather fix.
+- **larp-more-better (LMB) v0.8.1 "Beer RR"** (GPL-3.0-or-later): opt-in raw reflections for DLSS Ray Reconstruction, the "Max Ray Tracing" option in Tequila (`LARP_RR_RAW_TITLE=beer`), including the translator's raw sibling programs.
+- **larp-more-better (LMB) v0.8.1** (GPL-3.0-or-later): DualSense speaker, police radio, Bluetooth haptics and PS5 feel, ported to Tequila by **Ememas07**.
+- **larp-more-better (LMB) v0.8.1** (GPL-3.0-or-later): draw distance held every frame, tree quality above the title's own, hair in the sun's shadow tiles, water disturber order, opt-in `LARP_FG_CAMERA=projection` camera mode, `max_tex_upgrades_per_frame` floor on 12+ GiB cards, and dedicated `PresentQueue` default cleanup.
+- **VODKA** v0.9.0 (GPL-3.0-or-later): raw mouse wheel, key binding, settings, launcher configuration, DirectStorage retry and task queue fixes.
+- **VODKA** v0.9.1 (GPL-3.0-or-later): the order textures and geometry are read in and the protection of the first two readers, lamp shadow tiles (by **hodenbaer**), two mission crash guards, no heap destroyed on a frame's thread when RAM runs low, SDR after a refused HDR10 swap chain, the DLSS model by graphics card and the Ray Reconstruction model kept with older drivers (by **skuzadev**).
+- **VODKA** v0.9.2 (GPL-3.0-or-later): DLSS Neural Rendering relapse backoff (`2fd4ae3d47`, by **hombagay**) and runtime-only SDK path entries in the warm pipeline manifest (`d00d4e7b46`, by **hombagay**).
+- **VODKA** `3592afcf` (GPL-3.0-or-later): the Aspect ratio choice of the launcher and the longer list of resolutions (by **skuzadev**).
+- **Whiskey** (`nerofrizzy`, GPL-3.0-or-later): core v0.4.0 performance, streaming, shader, and submission optimization work, subrender worker expansion, and paired shadow improvements.
+- **NEAT** (`clemthohere/NEAT-Xbox-compatibility-layer`, v0.2.0, GPL-3.0-or-later): opt-in raw sun and lamp shadows for Ray Reconstruction and the RR guide decode fix.
+- **larp-weather-fix** (`sov87`, GPL-3.0-or-later, via larp-more-better): the weather cycle fix.
+- **Beer** (`readmet3xt-lab/Beer-by-Foxhound`), **Darner** (`tyr0nsur/Darner`) and **DarlingLucia** (GPL-3.0-or-later): smaller fixes adapted in earlier releases.
+
+## Libraries & Community Contributions
+- **D3D12 Memory Allocator (D3D12MA)** by **AMD** (MIT): GPU memory allocation backend (see `licenses/D3D12MA-LICENSE.txt` and `licenses/D3D12MA-NOTICES.txt`).
+- **Unbounded** (The Unbounded Project Authors), SIL Open Font License 1.1: launcher and in-game overlay display type (see `launcher/src/fonts/` and `crates/larp-gpu/src/overlay/fonts/`).
+- **VI-Ultrawide** by **outcome**: ultrawide aspect-ratio support (see `licenses/VI-Ultrawide-CREDITS.txt`).
+- **VIrage** (`VIrage-bench/VIrage`, GPL-3.0-or-later): headless benchmark harness and flight routes used for Tequila v0.7 performance, streaming, and soak verification.
+- **LarpCity** (`gamingwithhomie69/larpcity`), **deebsy**, **SASKOMANDO** & **wh0am-i**: warm pipeline manifest foundation and mod loader support.
+- **PadLights** (`WaterFB/PadLights`): light colours of third-party RGB controllers, used with **WaterFB**'s permission and adapted by **Ememas07**.
+- **Ememas07**: DualSense light bar and audio port, DualSense speaker over Bluetooth, controller light settings, Photo Mode pictures, Discord Rich Presence, mod loading order.
+- **CubanLegend**: FPS caps above 60 without Frame Generation.
+- **moistman7**: ultrawide pause map.
+- **Katkat95**: shader progress speed and time left, launcher top bar, number fields and French texts.
+- **lobomfz** (`VIctory-xmem`): memory utilities.
+- **@ddxsuperman**: `LARP_HEAP_DIRECT` direct-heap path.
+- **tomk134**: experimental Reflex Frame Warp support.
+- **Yol**, **Mj** & **Toxik**: in-game testing of the 0.4.3 T-pose fix.
+- **Devcloud**: tracking down the 0.4.3 ASI mod clash.
+- **Devcloud**, **saintsrfb**, **Dark**, **Wr250r**, **exotxmarzog** & **Aces**: testing the 0.5.0 builds (stutters, crashes, DLSS 5, Support Bundles).
+- **Community testers on Fluxer**: live testing, bug reports, and validation across 6–16 GB+ GPUs.
+
+## The native version (`native/`, `crates/larp-pack`, `crates/larp-archive`)
+
+- **Hustler** by CoinTosser (`git.gtahub.st/skodar/CoinTosser`, GPL-3.0-or-later): the game as a Windows program with its own Direct3D 12 renderer, input, sound and system parts, and the binding planner of its converter.
+- **Darner** by TrustNo1 (`git.gtahub.st/TrustNo1/Darner`, v2026.12.23.01, GPL-3.0-or-later): the tools that make the program, the shader pack and the pipeline list from the player's own files, the fallback to the classic version, and most of the settings, DLSS, Ray Reconstruction, neural rendering, frame generation, Reflex, HDR and Frame Warp parts of the native renderer. Imported from the state before `632723e2`; its multiplayer was left out.
+- **LarpSandwich Native** by MochaMishu (`git.gtahub.st/MochaMishu/LarpSandwich_Native`, v0.1.7-beta, GPL-3.0-or-later): the ideas of a list of often drawn pipelines and of keeping the driver's own compile threads on one core, even steps between generated pictures, XeSS frame generation as the native renderer uses it (by way of MrEikka's jaxe), ordinary memory for cards without Resizable BAR, and the form VI-Ultrawide's patches (by outcome) have in `engine/wide.rs`. Each place in the code names it.
+- Smaller speed changes of 2026-12-27, all GPL-3.0-or-later, each named at its place in the code: **Darner** (TrustNo1, relaymlg, grosterr), **vodka-continued** (Ibn_razzi), **Mandy** (Mandy), **tequila-3070** (giangero1), **Charlatan**, **Clancy** (ka1qux) and **CoinTosser** in the version of pixl27.
+- **VIPT** by noasden (`github.com/noasden/VIPT`, v0.3.4, GPL-3.0): the path tracing (`render/pt.rs`, `shaders/pt`), off unless `LARP_PT=1`; and the ground of the rules for the title's materials, which the other path tracing's reflections use too (`shaders/pt/pt_materials.hlsli`, `rules.hlsli`), and the sheen of velvet in `shaders/guides.hlsl`.
+- **larp-club-sandwich** by ZakME (GPL-3.0-or-later), by way of **Xiaohu** 3.10.1 (`github.com/larpxiaohu/xiaohu-launcher`, GPL-3.0): what the game leaves out of ray-traced reflections (`engine/reflected.rs`), off unless `LARP_REFLECTED`; from Xiaohu itself the sun's shadows of wires (`larp-shader/src/emit/by_hash/wire_shadows.rs`), off unless `LARP_WIRE_SHADOWS=1`.
+- **VODKA Continued** (`vodka-continued`, 1.1.4-beta.2 and open pull requests, GPL-3.0-or-later), each named at its place in the code:
+  - #589 by Sinkleberg: reads put into a stream while it is asked for its state are not forgotten (`system/streams.rs`).
+  - #634 by Shorty, the fix by awwab12: a heap of textures is emptied only when each of them has a stretch in the others (`render/files_card.rs`).
+  - #638 by Sinkleberg: structures of triangles and those of their instances never build beside each other (`render/structures.rs`).
+  - #627 by Sinkleberg: all six faces of a cube that does not say how many levels it has (`render/files_tiles.rs`).
+  - #644 by Shorty, after Darner `7e3f2378` by TrustNo1: a list of loading work that went on after its end (`engine/uploads.rs`).
+  - #645 by Shorty, after Darner `aa6a3bd0` by TrustNo1: a request for an object that is emptied while the engine works on it (`engine/requests.rs`).
+  - #646 by Shorty, after Darner `aa6a3bd0` by TrustNo1: a shader that frames on their way still draw with stays when a setting changes (`engine/small.rs`).
+  - #523 by Sinkleberg, after Darner `b34f30b1` by TrustNo1: a draw does not miss a pipeline that is only looked at whether it may go (`render/pipelines.rs`).
+  - #429 by Sinkleberg: textures of the files go first and those drawn to last when the card is short, and what is kept goes back sooner then (`render/card.rs`, `textures.rs`, `files_card.rs`).
+  - #739 by Sinkleberg, after CoinTosser/Hustler and Darner by TrustNo1: file textures go into the fullest heap, so that the others run empty (`render/files_card.rs`).
+  - #526 by Sinkleberg: what is damaged in Windows' copy of a file is read from the drive itself (`system/files.rs`, `system/reads.rs`).
+  - #630 by akswfwq: two forms of pipelines the game makes only during play are compiled before (`render/kin.rs`). What it creates during play was made at once here already.
+  - #444 by ChefKoch: on a Radeon, work with rays into a structure that is not built yet is left out (`render/rays.rs`, `structures.rs`).
+  - #521 by Sinkleberg, after Darner `1427d030` by TrustNo1: 3 GiB of pages for the render targets, for 4K with everything at Ultra (`system/memory.rs`).
+  - #519 by Sinkleberg, after Darner `4bfc1c65` by TrustNo1: rays may hit 16384 materials in a frame, as on the larger console (`render/hooks_rays.rs`).
+  - #585 by Sinkleberg: sizes that are too large together are answered as unknown (`render/sizes.rs`).
+  - #704 by sanjxz54, after r38_mandy `a0be2d6d87` by OreoFR: a vehicle's points of detail stay as many as their reader has room for (`engine/detail_points.rs`, and `Engine/Source/App/src/Hooks/detail_points.rs`).
+  - #708 by sanjxz54, after e09_buttercream `452ecd61` by edwardteach247 and 128-claudetheftauto-hustler by Mercinarie88: more than 40,000 things given back to the engine's pools in a frame no longer write past their list (`engine/give_back.rs`, and `Engine/Source/App/src/Hooks/give_back.rs`).
+  - #686 by sanjxz54, after PengVIn `868b0c82`: the far corners by which the engine leaves things out in 64 bits (`engine/cull_corners.rs`, and `Engine/Source/App/src/Tweaks/cull_corners.rs`).
+  - #722 by sanjxz54, after LarpCity #1437 (`1b3be7de8e`) by gamingwithhomie and GIMZZY V5 by Hamza: what the game freed no longer answers for a reservation made over it (classic renderer, `Engine/Source/Graphics/src/Memory/regions.rs`).
+  - #626 by Sinkleberg: a wait for a fence that is reached and set back at once no longer hangs (classic renderer, `Engine/Source/Graphics/src/Submission/fence.rs`).
+  - #687 by Sinkleberg (the part that counts): a heap counts as given back once the driver let it go (classic renderer, `Engine/Source/Graphics/src/Heaps/heaps.rs`).
+  - #668 by sanjxz54, after vodka-rdna `c49261bf1e` by Zalthor (without the part of the elastic budget): textures get their detail back though the pool is full, if it refuses nothing (classic renderer, `Engine/Source/Graphics/src/Memory/cardmem.rs`).
+  - #721 by sanjxz54, after LarpCity #1438 (`28744559f4`) by gamingwithhomie and faisalkindi: the view of a new copy of the game's memory stands in every heap before shaders can find it (classic renderer, `Engine/Source/Graphics/src/Memory/memory.rs`).
+  - #510 by Sinkleberg: normal renderer, the depth bias of 16-bit shadow maps with stencil (`Pipelines/pipeline/host.rs`).
+  - #716 by sanjxz54: normal renderer, a texture barrier with a working sync always names an access (`Submission/barriers/barriers.rs`), after Kelvaroq-Resurrectum 3e9361374f.
+  - #73 by sanjxz54: normal renderer, a texture leaving the undefined layout waits for the work before it (`Submission/barriers/barriers.rs`).
+  - #46 by sanjxz54: normal renderer, the ray words of the prepass kept when a present lands in between (`RayTracing/rrraw/rrraw.rs`).
+  - #76 by sanjxz54: normal renderer, raw reflections kept over a picture without the title's view (`Upscaling/dlss/dlss.rs`), after Tequila 9cb95df23.
+  - #25 by samblian: normal renderer, the bound on direct dispatches (`Draw/indirect.rs`).
+  - #27 by samblian: normal renderer, three more programs run in parts (`Draw/indirect.rs`).
+  - #39 by sanjxz54: normal renderer, a released descriptor heap kept until the card is done with it (`Descriptors/descriptor/descriptor.rs`).
+  - #69 by sanjxz54: normal renderer, the ends of the hit records (`Pipelines/pipeline/host.rs`), after LarpCity #1150 by gamingwithhomie, idea by ZakME.
+  - #74 by sanjxz54: normal renderer, bottom structures finished before the tops (`RayTracing/rt.rs`).
+  - #48 by sanjxz54: normal renderer, the number of jitter positions (`Upscaling/dlss/dlss.rs`).
+  - #49 by sanjxz54: normal renderer, the table of hair strand widths (`Draw/hairtables.rs`).
+  - #369 by Sinkleberg: normal renderer, the count of writes to persistent tables, for views written directly (`Descriptors/descriptor/descriptor.rs`).
+  - #559 by Sinkleberg: normal renderer, split barriers left alone (`Submission/barriers/barriers.rs`).
+  - #628 by Shorty: normal renderer, a pipeline made again after the PC ran out of memory (`Pipelines/pipeline/make.rs`).
+- Countdown timers that count whole frames (`timer_carry`): VODKA Continued #706 by sanjxz54, after Voidopcode's e07_vilocity cf3f0dae, GPL-3.0-or-later.
+- What the game writes beside a copy that lands while it has a readback object locked: VODKA Continued #637 by Sinkleberg, GPL-3.0-or-later.
+- Row widths of finished photos and of textures read back: VODKA Continued (from VODKA 0.8.1) and its #639 by Sinkleberg, GPL-3.0-or-later.
+- Threads that wait for a signal are woken as soon as it has landed (`LEILA_RELAY_EACH`): VODKA Continued #680 by sanjxz54, after ImTaneax bd79bb18, GPL-3.0-or-later.
+- Shader views past a texture's last mip or slice read the last one (normal renderer): VODKA Continued #40 by sanjxz54, GPL-3.0-or-later.
+- Barriers whose access no stage of theirs uses (normal renderer): VODKA Continued #270 by sanjxz54, GPL-3.0-or-later.
+- Pipelines set once on their worker before their first use (`LEILA_PSO_PREBIND`, normal renderer): VODKA Continued #713 by Sinkleberg, GPL-3.0-or-later.
+- Ray words of several prepasses kept for their culls (raw reflections, normal renderer): VODKA Continued #255 by sanjxz54, GPL-3.0-or-later.
+- The atlas of the lamps' ray-traced shadows holds the visibility itself (`shaders/replace/shadow_atlas_byte.hlsli`): DexterZoo (JaxeMaster/Jaxe#364), by way of VODKA Continued fce3f097, GPL-3.0-or-later.
+- Fades whose mask variant is not made yet stay hidden at their faint end (`Draw/draw.rs` `hidden`): skuzadev, VODKA Continued da0e088c; distant windows' culling is waited for (`Draw/cullfirst.rs`): crsN and Ibn-batutta, VODKA Continued 733b59a7. GPL-3.0-or-later.
+- Native: views copied together are found by root slot too: hungryshark and TrustNo1 (Darner #1188), VODKA Continued 6b0c68d5; typed views that are written end with the buffer: NotGomenesai (Darner #1196), VODKA Continued 9dc40e61; views of nothing have the kind asked for: ClemEsBot1, VODKA Continued 8ff2471e. GPL-3.0-or-later.
+- The road materials whose normals flash under headlights, 41 more than the first (`by_hash.rs` `ROAD_MATERIALS`): ClemEsBot1, VODKA Continued 34d99105, after rison1337 (VODKA #1566). GPL-3.0-or-later.
+  - #187 by anonyuser220433: a save, a deleted slot, the settings and the prepared image wait out another program's short hold on a file (classic renderer, `Engine/Source/Foundation/src/held.rs`).
+  - #208 by Selene0623 and #515 by Sinkleberg, after vodka-rdna `42a9b9f` by iTwiixZ: a save being written is finished before the process ends (classic renderer, `xgamesave.rs`, `drain`).
+  - #351 by Sinkleberg: a slot none of whose versions is whole is set aside instead of refusing every save (classic renderer, `xgamesave.rs`, `set_aside`).
+  - #728 by sanjxz54, from Mandy `9d575b1240` by OreoFR (the flush, not the rest): what a save keeps is on the disk before the older version goes (classic renderer, `xgamesave.rs`).
+  - **VODKA Continued** #707 by sanjxz54, after Resurrectum `3e9361374f`: a call on an object already destroyed is left out (`gone_calls.rs`)
+  - **VODKA Continued** #188 and #191 by anonyuser220433: a cleared async block starts anew; a refused input thread no longer ends the game
+  - **VODKA Continued** #726 by sanjxz54, after E1kka's JAXE `3e2bc6df49`; #727 by sanjxz54, after Native-Runtime-AMD `890804c253`: no panic without stderr, no call out under the loader lock
+  - **VODKA Continued** #508 by NeonHeron: a pool's objects are marked by their number
+  - **VODKA Continued** #471 by Sinkleberg: the vehicles' pool is guarded with either renderer
+  - **VODKA Continued** #279 by sanjxz54, after PengVIn: slots above 31, the pool of jobs, interiors without bounds (`engine/slots.rs`)
+  - **VODKA Continued** #406 and #480 by hombagay: stacks in the log, the address a stopped card could not read
+  - **VODKA Continued** #242 by sanjxz54: the last entry of the store's table
+  - #545 (two views in one reflection frame), #565 (a resize waits until the lists have run), #576 (a copy into a common-layout alias is ordered) by Sinkleberg
+  - #670 (legacy transitions into indirect records) by sanjxz54, after Kelvaroq-Resurrectum 3e936137
+  - #527 (the process that compiles pipelines has a log of its own) by Sinkleberg, after TrustNo1's Darner 331b94dd
+  - #403 by hombagay: bicycles are pedalled with the left stick (keyboard)
+  - #413, #535 by Sinkleberg, after jessenic: the speaker mix on 5.1 and 7.1 outputs
+  - #532, #533 by Sinkleberg: no touchpad swipe from a thumb on its way to a stick
+  - #580 by Sinkleberg: the last notch on the weapon wheel does not change the weapon when it closes
+  - #540 by hombagay: no empty text for DrawTextW
+  - #240 by sanjxz54, after Tequila: short presses on a pad survive a long frame (classic)
+  - #201 by Selene0623, after larp-more-better v0.8.1 by Beer: the depth bias of 16-bit depth (classic)
+  - #53 by lixonik: the interface plane is turned off at a 4K output (classic; the code its change starts from)
+- **VODKA Continued** #754 by dinkaden (GPL-3.0-or-later): the host's zero in the rows of constant views at root parameters; the translator had it from VODKA v0.9.0, here for our own programs (`shaders/native-replace`, `shaders/native`).
+- **VODKA Continued** #609 (cloudbywu, GPL-3.0-or-later): that nothing is missing is believed only if all that was kept can still be opened (`render/compiled.rs`, `render/prepare.rs`).
+- **VODKA Continued** #629 (akswfwq; the wait by BUZZARDGTA and Obuk0; GPL-3.0-or-later): the second program of the distant windows' lights waits for the dispatch that counts them (`render/recorder.rs`).
+- **VODKA Continued** #577 (Sinkleberg, GPL-3.0-or-later): a sampler of the nearest texel with one sample does not mix texels (`render/samplers.rs`).
+- **VODKA Continued** #717 (sanjxz54, after LarpCity #1411 by gamingwithhomie, found by LumeGX; GPL-3.0-or-later): a buffer whose use begins or ends waits for others in the same memory (`render/waits.rs`, `LARP_ALIAS_WAITS=0` turns it off).
+- **VODKA Continued** #662 (Sinkleberg, GPL-3.0-or-later): what Ray Reconstruction is told of the surfaces is not replaced by an older frame's (`render/rr.rs`).
+- **VODKA Continued** #681 (sanjxz54, after PengVIn 8193d6cd and mothercore, GPL-3.0-or-later): the engine's own masks for the upscaler, off by default (`engine/small.rs`, `LARP_UPSCALER_MASKS=1`).
+- **VODKA Continued** #594 (Sinkleberg, GPL-3.0-or-later): positions and depths keep the rounding of halves (`crates/larp-shader`, `emit/bitcode/opt.rs`).
+- **VODKA Continued** #143 (Ibn_razzi, GPL-3.0-or-later): a constant view between the bytes that flights write asks for no lock (`Engine/Source/Graphics/src/Device/host/host.rs`, `IN_AIR_PAGES`; here a table of pages in place of one gap).
+- **VODKA Continued** #157 (Ibn_razzi, GPL-3.0-or-later): the search for a place in the alias pool does not look again at what lies before (`Engine/Source/Graphics/src/Heaps/poolheap.rs`, `first_fit`).
+- **VODKA Continued** #87 (Ibn_razzi, GPL-3.0-or-later): scans of read-backs that found nothing take no lock (`Engine/Source/Graphics/src/HostCopies/shadow/shadow.rs`, `find_pieces`).
+- **VODKA Continued** #50 (lixonik, GPL-3.0-or-later): `CopyDescriptors` reads its ranges where the title keeps them (`Engine/Source/Graphics/src/Descriptors/descriptor/descriptor.rs`).
+- **VODKA Continued** #258 (sanjxz54, GPL-3.0-or-later), its second part: views at root parameters that shaders write take their slots from those of the list (`Engine/Source/Graphics/src/Draw/draw.rs`, `root_uav`).
+- **VODKA Continued** #272 (sanjxz54, GPL-3.0-or-later), one part: a count for the log takes the lock of the streamed pieces only in builds that show it (`Engine/Source/Graphics/src/Textures/pieces.rs`, `header`).
+- **VODKA Continued** #239 (sanjxz54, after LarpCity #285, GPL-3.0-or-later): a pad that did not open is tried again, after half a second and up to eight (`Engine/Source/Platform`, `gameinput/sdl.rs`).
+- **VODKA Continued** #241 (sanjxz54, after recompdev/tequila e0630583d and larp-more-better v0.7.0, GPL-3.0-or-later): the short sleeps of a load end in time, and the two threads of a loading screen wake each other, in the classic renderer too (`Engine/Source/Platform`, `Platform/waits.rs`, `LEILA_LOAD_POLL_US=0` and `LEILA_LOAD_HAND_OVER=0` turn them off).
+- **VODKA Continued** (GPL-3.0-or-later), the last part of our comparison; "classic" is the normal renderer under `Engine/Source` and `Shaders`:
+  - #360 and fce3f097 by Sinkleberg and ClemEsBot1 (DexterZoo; JaxeMaster, Jaxe#364): smooth lamp shadows, off unless `LEILA_SMOOTH_LAMP_SHADOWS=1`, and lamp shadows kept as they are read (`shaders/replace`, both)
+  - #366 by Sinkleberg: a walk of the geometry has an end (`shaders/replace`, both)
+  - #243, #256, #228 by sanjxz54: guards at faults of the game's own, for either renderer (`engine/mod.rs`), and a wait in place of a spin (classic)
+  - #705 by sanjxz54, after Mandy by OreoFR: buffers for saves and photos have their time in milliseconds (`engine/buffer_deadline.rs`)
+  - #465 and #484 by Sinkleberg: room for more records and for what a frame writes (classic)
+  - #25 and #27 by samblian: runaway sprites are not run, what raw reflections come together in runs in parts (`render/parts.rs`)
+  - #48 by sanjxz54: only sparks are kept from the denoiser (`shaders/guides.hlsl`)
+  - 0c367166, fcfc2c5f, b81077e6 by ClemEsBot1: smaller heaps, twice the texture sets, a card without Resizable BAR
+  - 09726bb6, 529f8084, c9d12afb, 7b6aca29, 446fc384, 8c0a147c by skuzadev: split barriers, null views, the wheel's direction, the card's budget, refused views, TAA's guard
+  - 46069e38 by rodziggy: a task queued while its port closes runs; 37b2b2ae by smasimar: a texture's release goes on after a failed check
+  - c21b51c3 by v8816: the pager's shared slots are not used again while they are written (classic)
+  - 38f85f85, c6644fc3, f6206398, 79f81e41 by hombx: an unknown kind on the title screen, weapon and vehicle keys, 25 frames a second
+  - d9dbed03 by Sanjxz: mesh dispatches in three directions; 570202e6 and 79a6612b (VODKA 0.5.3, skuza-oss): a full pool, spare room for views
+  - d136bc78 by Ibn-batutta (VODKA's PR 188): a pad's right stick takes over from the mouse (`tequila-input/src/mnk.rs`)
+- **VCRR** by sh4rron (`github.com/sh4rron/vcrr`, v0.6.1, GPL-3.0-or-later), each named at its place in the code:
+  - `8a6849f`: a mission script that reads an entry of a list that is not there is answered 0 (`larp-loader/src/script_null.rs`).
+  - `8a6849f`: a frame pool asked before it is set up is waited for, and the stop for slow frames is stepped over (`larp-loader/src/title_stops.rs`).
+  - `8a6849f`: the stop for slow frames is stepped over in the classic renderer too (`Engine/Source/Loader/src/Gameplay/title_waits.rs`).
+  - `28c536d`: three presents in a row that the driver aborts end the run with a message, where the game stood still (`tequila-pc/src/render/screen.rs`).
+  - `97a40c1`: at most 125 pictures a second before the world is drawn (`tequila-pc/src/render/frames.rs`).
+  - `290348c`: the start waits only for compute programs and what was drawn with, the rest is made beside the game, off by default (`tequila-pc/src/render/prepare.rs`, `LARP_PC_RENDER_TIER=essential`).
+- **gta6master** by its contributors (`github.com/oakboat/gta6master`, MIT, `Engine/Source/Loader/src/Gameplay/leila_actions/LICENSE-gta6master`): parts of what the F4 menu does in the game.
+- **VCRR** by sh4rron (`github.com/sh4rron/vcrr`, v0.6.1, GPL-3.0-or-later), each named at its place in the code:
+  - `2839dac2`: the four programs that sort the shadow tiles empty their sums with every thread instead of one (`crates/larp-shader`, `emit/by_hash/code.rs`).
+  - `e519a19e` (the part of the lowering): structured views of whole rows of 16 bytes are read as rows (`emit/mod.rs`, `whole_rows`), off unless `LARP_WHOLE_ROWS=1`.
+  - `b2e0331`: rough ground gets the mean of what its neighbours mirror (`native/crates/tequila-pc/shaders/raw_energy.hlsl`), off unless `LARP_RR_ROUGH_MEAN=1`.
+  - `2f48d16`, `ab7cb00` (after larp-more-better v0.8, GPL-3.0-or-later; that calm water has no roughness is from Tequila's `rr/water.rs`, after VODKA): with raw reflections Ray Reconstruction is told of the water or the pane in front, and how what is mirrored moves (`native/crates/tequila-pc/shaders/surface_guides.hlsl`, `render/rr_paths.rs`), off unless `LARP_RR_SURFACE_GUIDES=1` (or `water`, `glass`, `motion`).
+- **Tequila** by recompdev (`github.com/recompdev/tequila`, `798b0c1`, GPL-3.0-or-later), its path tracing, adapted there from **larp-more-better** v0.9.0 (GPL-3.0-or-later): sun shadows, contact shadows, bounced light and the guides of Ray Reconstruction (`native/crates/tequila-pc/src/render/pt_tequila`, `src/engine/pt`, `src/engine/patch_pair.rs`, `shaders/pt/pt_*`), off unless `LARP_PT_LITE=1`.
+- **Water** by Champagne (`git.gtahub.st/Champagne/Water`, `b7b313b8`, GPL-3.0-or-later): the path traced reflections of smooth surfaces, written anew after its `pt_reflect.hlsl` and joined with Max Ray Tracing (`shaders/pt/pt_reflect.hlsl`, `render/pt_tequila/backend.rs`, `render/raw.rs`), off unless `LARP_PT_REFLECTIONS=1`; that Ray Reconstruction should be told of the varnish on a surface (`shaders/raw_matter.hlsl`, written anew after the engine's own program), off unless `LARP_RR_COAT=1`; the memory for the level of ray tracing structures above Ultra (`engine/structures.rs`), which `bvh_quality = ultra+` asks for. Also from it, with path tracing on: how the title's sorting of materials tells people from things, and that light they bounce does not meet the arm it starts on (`shaders/pt/pt_gi_contact.hlsl`), where the sun's rays begin on round surfaces and that they let in no more sun than the title's own shadow (`shaders/pt/pt_sun_shadow.hlsl`), and leaves of one side that stop light from both (`shaders/pt/pt_scene.hlsli`).
+- **Tequila** v1.0.0 by recompdev and its contributors (`github.com/recompdev/tequila`, `e5ae11a553eb`, GPL-3.0-or-later): the native renderer is brought up to it. Whom that version credits for its parts is in [ATTRIBUTION-TEQUILA-1.0.0.md](ATTRIBUTION-TEQUILA-1.0.0.md), its own list, unchanged.
+- Opus 1.5.2 (`native/third-party/opus-1.5.2`, BSD-3-Clause).

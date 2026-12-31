@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+# What makes and starts the native engine (`start`, a library of `leila.exe`). The engine itself is a workspace of its own (`native/`), whose neutral crates are used from there.
+members = ["start", "crates/larp-archive", "crates/larp-modman", "crates/larp-pack", "crates/larp-shader"]
+exclude = ["native", "crates/larp-gpu"]
+
+[workspace.package]
+version = "0.7.1"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+larp-archive = { path = "crates/larp-archive" }
+larp-core = { path = "native/crates/larp-core" }
+larp-pack = { path = "crates/larp-pack" }
+larp-pe = { path = "native/crates/larp-pe" }
+larp-shader = { path = "crates/larp-shader" }
+larp-tracy = { path = "native/crates/larp-tracy" }
+
+anyhow = "1.0.104"
+blake3 = "1.8.7"
+memchr = "2.8.3"
+thiserror = "2.0.21"
+tracing = "0.1.44"
+windows = "0.62.2"
+windows-sys = "0.61.2"
+zlib-rs = { version = "0.6.8", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+debug = "line-tables-only"
+lto = "fat"
+codegen-units = 1

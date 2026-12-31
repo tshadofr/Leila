@@ -1,0 +1,9 @@
+target
+**/*.rs.bk
+
+node_modules/
+dist/
+Launcher/src-tauri/gen/
+Launcher/src-tauri/resources/engine/
+
+/extras/

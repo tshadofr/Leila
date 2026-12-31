@@ -1,0 +1,70 @@
+[
+  {"title":"","scope":"bar","rows":[
+    {"key":"NATIVE","label":"","help":"","init":"@","choices":[["@","Auto"],["0","Classic"],["1","Native"]]},
+    {"key":"PT_MODE","label":"","help":"","init":"0","choices":[["0","Off"],["lite","Lite"],["full","Full"],["vipt","Maximum (experimental)"]]}
+  ]},
+  {"title":"Both engines","scope":"both","rows":[
+    {"key":"GI_SHORT_CYCLE","label":"Calmer indirect light","help":"Can reduce pulsing light in dark places.","init":"1","unset":"0"},
+    {"key":"D3D12_DRED","label":"Detailed crash notes","help":"Writes down what the graphics card did last before a crash. Can cost some speed.","init":"0"}
+  ]},
+  {"title":"Trophies","scope":"native","rows":[
+    {"key":"ACHIEVEMENTS","label":"Collect trophies","help":"Keeps your trophies on this PC and shows them in the F1 menu.","init":"1"},
+    {"key":"ACHIEVEMENT_TOASTS","label":"Show new trophies","help":"Shows a short message when you get a trophy.","init":"1","needs":"ACHIEVEMENTS"},
+    {"key":"ACHIEVEMENT_PROGRESS","label":"Show trophy progress","help":"Also shows a message at 25%, 50% and 75%.","init":"0","needs":"ACHIEVEMENT_TOASTS"},
+    {"key":"ACHIEVEMENT_VOLUME","label":"Trophy sound","help":"How loud the sound of a new trophy is.","init":"50","choices":[["0","Off"],["25","25%"],["50","50%"],["75","75%"],["100","100%"]],"needs":"ACHIEVEMENTS"}
+  ]},
+  {"title":"Picture extras","scope":"native","rows":[
+    {"key":"UPSCALER_MASKS","label":"Cleaner glass and screens","help":"Tells the upscaler where glass, screens and effects move, for less smearing.","init":"0"},
+    {"key":"SMOOTH_LAMP_SHADOWS","label":"Softer lamp shadows","help":"Gives ray-traced shadows of lamps softer edges. Costs some speed.","init":"0"},
+    {"key":"RAW_SHADOWS","label":"Sunlight through leaves","help":"Traces the shadows of leaves more exactly. Costs speed.","init":"0","choices":[["0","Off"],["sun","On"]],"needs":"untraced"},
+    {"key":"SUN_OWN_FOLDS","label":"Smoother shadows on people","help":"Leaves out hard shadows that people cast on themselves. The number is the distance in centimetres.","init":"12","choices":[["0","Off"],["6","6"],["12","12"],["18","18"]],"needs":"folds"},
+    {"key":"TREE_TESSELLATION_ALLOW","label":"Rounder trees with Native","help":"Native leaves out Rounder trees unless this is on. Branches can flicker.","init":"1","unset":"0"},
+    {"key":"WIRE_SHADOWS","label":"Shadows of thin wires","help":"Counts the next time Native makes its shaders, for example after an update.","init":"1","unset":"0"},
+    {"key":"ROAD_GRADIENTS","label":"Calmer road surface","help":"Fewer bright dots on roads. Counts the next time Native makes its shaders, for example after an update.","init":"1","unset":"0"}
+  ]},
+  {"title":"Path tracing","scope":"native","rows":[
+    {"key":"PT_ENABLE_SUN","label":"Traced sunlight","help":"Traces the sun's light and shadows.","init":"1","needs":"full"},
+    {"key":"PT_ENABLE_GI","label":"Traced indirect light","help":"Traces the light between surfaces and the shade where they meet.","init":"1","needs":"trace"},
+    {"key":"PT_GI_BOUNCE_STRENGTH","label":"Strength of indirect light","help":"How much light surfaces throw back into the scene.","init":"0.75","choices":[["0","Off"],["0.25","25%"],["0.5","50%"],["0.75","75%"],["1","100%"]],"needs":"bounce"},
+    {"key":"PT_ENABLE_GUIDE_FILL","label":"Fill gaps in the light","help":"Fills missing spots before the grain is removed.","init":"1","needs":"trace"},
+    {"key":"PT_REFLECTIONS","label":"Traced reflections","help":"Smooth surfaces mirror the traced light.","init":"1","needs":"mirror"}
+  ]},
+  {"title":"Reflections","scope":"native","rows":[
+    {"key":"RR_RAW_TITLE","label":"Full-detail reflections","help":"Sharper reflections with DLSS Ray Reconstruction. Costs speed and video memory.","init":"off","choices":[["off","Off"],["beer","On"]]},
+    {"key":"RR_SURFACE_GUIDES","label":"Extra care for surfaces","help":"Which surfaces get cleaner reflections.","init":"1","choices":[["0","Off"],["1","All"],["water","Water"],["glass","Glass"],["motion","Moving things"]],"needs":"beer"},
+    {"key":"RR_ROUGH_MEAN","label":"Smoother rough ground","help":"Less grain in reflections on rough ground.","init":"1","needs":"beer"},
+    {"key":"RR_COAT","label":"Varnish and wet surfaces","help":"Keeps the shine of varnish, wet ground and velvet.","init":"1","needs":"beer"},
+    {"key":"REFLECTED","label":"Things seen only in mirrors","help":"Keeps things moving that you see only in a reflection. More of them cost speed.","init":"0","choices":[["0","Off"],["1","All"],["lamps","Lamps"],["wheels","Wheels"],["people","People"],["shells","Interiors"],["cranes","Cranes"]]}
+  ]},
+  {"title":"Farther detail","scope":"native","rows":[
+    {"key":"MODEL_DETAIL","label":"Detailed things","help":"Keeps detailed models farther away. Costs speed and video memory.","init":"0","choices":[["0","As on console"],["1.25","1.25×"],["1.5","1.5×"],["2","2×"]]},
+    {"key":"PEOPLE_DETAIL","label":"Detailed people","help":"Keeps detailed people farther away. Costs speed and video memory.","init":"0","choices":[["0","As on console"],["1.25","1.25×"],["1.5","1.5×"],["2","2×"]]},
+    {"key":"NEAR_BUILDINGS","label":"Detailed buildings","help":"Keeps detailed buildings farther away. Costs speed and video memory.","init":"0","choices":[["0","As on console"],["1.5","1.5×"],["2","2×"],["3","3×"]]},
+    {"key":"TEXTURE_DISTANCE","label":"Sharp textures","help":"Loads sharp textures farther away. Costs video memory.","init":"0","choices":[["0","Default"],["auto","Auto"],["1.5","1.5×"],["2","2×"],["3","3×"],["4","4×"]]},
+    {"key":"TEXTURES_AT_SPEED","label":"Textures while driving fast","help":"How sharp textures stay when you drive fast.","init":"0","choices":[["0","Default"],["game","Softer"],["soft","Medium"],["fine","Sharper"]]},
+    {"key":"LOD_GRADIENT","label":"Smoother detail changes","help":"Things change their detail in smaller steps.","init":"0"},
+    {"key":"FADE_IN","label":"Fade in new things","help":"Things that were just loaded fade in instead of popping up.","init":"0"},
+    {"key":"TREE_REACH","label":"Trees farther away","help":"Shows trees farther away. Costs speed.","init":"0","choices":[["0","As on console"],["1.5","1.5×"],["2","2×"]]},
+    {"key":"TREE_DISTANCE","label":"Detailed trees","help":"Keeps full trees farther away. Costs speed.","init":"0","choices":[["0","As on console"],["1.5","1.5×"],["2","2×"]]},
+    {"key":"TREE_FADE","label":"Softer change to full trees","help":"How many metres a flat tree takes to turn into a full one.","init":"0","choices":[["0","As on console"],["10","10"],["15","15"]]},
+    {"key":"TREE_FAR_FADE","label":"Softer change of far trees","help":"Far trees change their detail more slowly.","init":"0","choices":[["0","As on console"],["2","2×"],["4","4×"]]},
+    {"key":"TREE_CHANGE","label":"No gaps in the woods","help":"Far trees stay until the near ones are ready.","init":"0"}
+  ]},
+  {"title":"Speed and memory","scope":"native","rows":[
+    {"key":"PC_RENDER_OVERLAP","label":"Start the next frame early","help":"Faster. Turn it off if the picture flickers.","init":"1"},
+    {"key":"PC_RENDER_OVERLAP_GENERATED","label":"Early start with frame generation","help":"Turn it off if the picture flickers with frame generation.","init":"1","needs":"PC_RENDER_OVERLAP"},
+    {"key":"PC_RENDER_OVERLAP_NEURAL","label":"Early start with DLSS 5","help":"Turn it off if the picture flickers with DLSS 5.","init":"1","needs":"PC_RENDER_OVERLAP"},
+    {"key":"VRAM_GUARD","label":"Watch the video memory","help":"Uses less when the video memory is almost full.","init":"1"},
+    {"key":"MEMORY_GOVERNOR","label":"Fit textures to the video memory","help":"Gives textures more or less room, depending on what is free.","init":"1"},
+    {"key":"PC_VRAM_ADAPTIVE","label":"Clear old textures early","help":"Makes room before the video memory is full.","init":"1"},
+    {"key":"PC_FG_VRAM_RESERVE","label":"Room for frame generation","help":"Keeps more video memory free while frame generation is on.","init":"1"},
+    {"key":"PC_VRAM_TRIM_OPT","label":"Free unused video memory","help":"Gives back video memory that nothing uses.","init":"1"},
+    {"key":"KEPT_RESERVE_MB","label":"Video memory to keep free","help":"Old textures are cleared until this much is free.","init":"1024","unset":"@","choices":[["@","Auto"],["1024","1 GB"],["2048","2 GB"]]},
+    {"key":"PRELOAD_JOBS","label":"Threads for making shaders","help":"How many processor threads make the shaders before you play.","init":"@","choices":[["@","Auto"],["4","4"],["8","8"],["12","12"],["16","16"]]}
+  ]},
+  {"title":"Classic only","scope":"classic","rows":[
+    {"key":"SUBMIT_AHEAD","label":"Hand over frames early (experimental)","help":"The game does not wait while a frame goes to the graphics card. Turn it off if the picture flickers.","init":"0"},
+    {"key":"PRESENT_PACE","label":"Even frames (experimental)","help":"Each frame waits for the one before. Can feel smoother or cost some speed.","init":"0"},
+    {"key":"MAX_FRAME_LATENCY","label":"Waiting frames","help":"Fewer waiting frames answer your input sooner but can cost speed.","init":"@","choices":[["@","Auto"],["1","1"],["2","2"],["3","3"]]}
+  ]}
+]
