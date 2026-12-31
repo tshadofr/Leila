@@ -152,8 +152,9 @@ impl Pending {
             );
         let world = !compute
             && kept_under_commit_guard(self.world.load(Ordering::Relaxed), DRAWN_COMMIT_LOW.load(Ordering::Relaxed));
-        let keep_resident =
-            (if compute {
+        let only_blob = BLOBS_ONLY.load(Ordering::Relaxed);
+        let keep_resident = !only_blob
+            && ((if compute {
                 !keep_compute_unused() || super::created::dispatched_before(&self.key)
             } else {
                 !release_undrawn()
@@ -164,7 +165,7 @@ impl Pending {
                 || keep_quad
                 || keep_graphics_pipelines()
                 || keep_drawn
-                || world;
+                || world);
         let warming = self.needs_blob_only(keep_resident);
         let expected = if warming { super::manifest::expected(&self.key) } else { None };
         let decision = super::manifest::warm_decision(
@@ -172,7 +173,7 @@ impl Pending {
             warming,
             expected.is_some(),
             expected.as_deref().is_some_and(|name| {
-                if release_undrawn() { super::blobs::on_disk(name) } else { super::blobs::folder_there() }
+                if only_blob || release_undrawn() { super::blobs::on_disk(name) } else { super::blobs::folder_there() }
             }),
         );
         let _ = super::blobs::take_out_of_memory();
@@ -184,7 +185,7 @@ impl Pending {
                 forget_described();
                 let (made, passed) = super::blobs::unless_on_disk(warming, host);
                 let name = super::blobs::take_last_name();
-                if warming && !compute && release_undrawn() && made.is_some() {
+                if warming && !compute && !only_blob && release_undrawn() && made.is_some() {
                     let stored = name.as_deref().is_some_and(super::blobs::on_disk);
                     unstored.set(keeps_unstored(stored, super::blobs::writes_failed()));
                 }
@@ -231,8 +232,11 @@ impl Pending {
             self.announce();
             return;
         }
+        if made.is_none() && !self.shaders.iter().any(|s| super::known::never_used(s.stage, &s.hash)) {
+            NOT_MADE.fetch_add(1, Ordering::Relaxed);
+        }
         if let Some(p) = made.as_ref() {
-            if warm_mesh_wanted(p.mesh, WORKER_THREAD.get(), holding_input(), mesh_warm()) {
+            if !only_blob && warm_mesh_wanted(p.mesh, WORKER_THREAD.get(), holding_input(), mesh_warm()) {
                 warm_mesh(p);
             }
         }
@@ -3748,6 +3752,60 @@ fn left_out(shaders: &[Arc<Shader>]) -> Option<&'static str> {
     None
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Prepared {
+    pub total: u64,
+    pub ready: u64,
+    pub failed: u64,
+    pub unsupported: u64,
+}
+
+static NOT_MADE: AtomicU64 = AtomicU64::new(0);
+
+pub(crate) fn preload_failed() -> u64 {
+    NOT_MADE.load(Ordering::Relaxed)
+}
+
+fn unsupported(shaders: &[(&'static str, u64)]) -> bool {
+    let amd = amd_leave_out();
+    let is_amd = crate::host::host().is_some_and(|h| h.is_amd());
+    let glass = is_amd && !GLASS_SAFE.load(Ordering::Relaxed) && std::env::var("LEILA_AMD_GLASS_PREPASS").as_deref() != Ok("1");
+    let cutscene = is_amd && !matches!(std::env::var("LEILA_AMD_CUTSCENE_COMPUTE").as_deref(), Ok("1" | "on"));
+    shaders.iter().any(|&(stage, hash)| {
+        let hex = super::created::hex_u64(hash);
+        let hash = std::str::from_utf8(&hex).unwrap_or_default();
+        super::known::never_used(stage, hash)
+            || leave_out().iter().any(|h| h == hash)
+            || amd.iter().any(|h| hash.eq_ignore_ascii_case(h))
+            || (glass && hash.eq_ignore_ascii_case(AMD_GLASS_PREPASS))
+            || (cutscene && hash.eq_ignore_ascii_case(AMD_CUTSCENE_COMPUTE))
+    })
+}
+
+pub(crate) fn prepared() -> Option<Prepared> {
+    crate::host::host()?;
+    super::manifest::load();
+    let with_variant = super::created::quads();
+    let mut out = Prepared::default();
+    let there = super::blobs::all_on_disk();
+    let ready = |key: &str| super::manifest::expected(key).is_some_and(|name| there.contains(&name));
+    super::created::visit_keys(super::blobs::dir()?, |key, shaders, quad| {
+        if shaders.is_empty() || unsupported(shaders) {
+            out.unsupported += 1;
+            return;
+        }
+        out.total += 1;
+        out.ready += u64::from(ready(key));
+        if with_variant.contains(key) || (quad && quad_prewarm()) {
+            out.total += 1;
+            out.ready += u64::from(ready(&quad_key(key)));
+        }
+    })
+    .inspect_err(|e| tracing::warn!(error = %e, "pipelines: the listed creations could not be read"))
+    .ok()?;
+    Some(out)
+}
+
 fn preload_done(made: u64) {
     super::blobs::save_created();
     let limit = Duration::from_secs(flush_limit_s(std::env::var("LEILA_PRELOAD_FLUSH_S").ok().as_deref()));
@@ -3761,23 +3819,55 @@ fn preload_done(made: u64) {
     std::process::exit(0);
 }
 
+static BLOBS_ONLY: AtomicBool = AtomicBool::new(false);
+const PRELOAD_AHEAD: u64 = 512;
+
 pub(crate) fn preload_list(each: &mut dyn FnMut(u64, u64)) -> Option<(usize, u64)> {
     crate::host::host()?;
     HOLD.store(true, Ordering::Relaxed);
     super::manifest::load();
     let with_variant = super::created::quads();
+    BLOBS_ONLY.store(true, Ordering::Relaxed);
     let from = FINISHED.load(Ordering::Relaxed);
     let mut queued = 0usize;
+    let mut there = 0u64;
+    let mut kept = Instant::now();
+    let mut stuck = false;
+    let on_disk = |key: &str| super::manifest::expected(key).is_some_and(|name| super::blobs::on_disk(&name));
     let read = super::blobs::dir().map(|dir| {
         super::created::read_listed(dir, |pending| {
-            let p = shared(pending);
-            queue(&p);
-            queued += 1;
+            let p = Arc::new(pending);
+            let mut add = |p: &Arc<Pending>| {
+                if on_disk(p.key()) {
+                    there += 1;
+                    return;
+                }
+                queue(p);
+                queued += 1;
+                let mut last = (u64::MAX, Instant::now());
+                while !stuck
+                    && (WAITING.load(Ordering::Relaxed) >= PRELOAD_AHEAD || super::blobs::queued_writes() >= PRELOAD_AHEAD)
+                {
+                    let made = FINISHED.load(Ordering::Relaxed).saturating_sub(from);
+                    if made != last.0 {
+                        last = (made, Instant::now());
+                    } else if last.1.elapsed() >= Duration::from_secs(PRELOAD_STALL_S) {
+                        stuck = true;
+                        break;
+                    }
+                    each(there + made, there + queued as u64);
+                    if kept.elapsed() >= PRELOAD_KEEP {
+                        let _ = super::manifest::flush();
+                        kept = Instant::now();
+                    }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+            };
+            add(&p);
             if let Some(g) = p.graphics.as_deref()
                 && (with_variant.contains(p.key()) || (quad_prewarm() && g.takes_quad_mask()))
             {
-                queue(&shared(Pending::quad_of(&p)));
-                queued += 1;
+                add(&Arc::new(Pending::quad_of(&p)));
             }
             p
         })
@@ -3795,7 +3885,7 @@ pub(crate) fn preload_list(each: &mut dyn FnMut(u64, u64)) -> Option<(usize, u64
     let made = loop {
         let waiting = WAITING.load(Ordering::Relaxed);
         let made = FINISHED.load(Ordering::Relaxed).saturating_sub(from);
-        each(made, made + waiting);
+        each(there + made, there + made + waiting);
         if waiting == 0 {
             break made;
         }
@@ -3804,6 +3894,10 @@ pub(crate) fn preload_list(each: &mut dyn FnMut(u64, u64)) -> Option<(usize, u64
         } else if last.1.elapsed() >= stall {
             tracing::warn!(made, waiting, "preload: nothing made for {PRELOAD_STALL_S} s, leaving the rest to the game");
             break made;
+        }
+        if kept.elapsed() >= PRELOAD_KEEP {
+            let _ = super::manifest::flush();
+            kept = Instant::now();
         }
         std::thread::sleep(Duration::from_millis(500));
     };
@@ -3818,6 +3912,7 @@ pub(crate) fn preload_list(each: &mut dyn FnMut(u64, u64)) -> Option<(usize, u64
 }
 
 const PRELOAD_FLUSH_S: u64 = 120;
+const PRELOAD_KEEP: Duration = Duration::from_secs(10);
 
 fn preload_asked(value: Option<&str>) -> bool {
     value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes"))
@@ -4243,8 +4338,8 @@ mod tests {
         ] {
             let detail = progress_detail(counts);
             assert!(detail.starts_with(&format!("{} {}", text("overlay.pipelines_loaded"), grouped(counts.loaded))));
-            assert!(detail.contains(&format!("{} {}", text("overlay.pipelines_skipped"), grouped(counts.skipped))));
-            assert!(detail.ends_with(&format!("{} {}", text("overlay.pipelines_new"), grouped(counts.new))));
+            assert!(detail.ends_with(&format!("{} {}", text("overlay.pipelines_skipped"), grouped(counts.skipped))));
+            assert!(detail.contains(&format!("{} {}", text("overlay.pipelines_new"), grouped(counts.new))));
         }
         assert_eq!(warm.since(warm), CacheCounts::default());
         let next = CacheCounts { new: 3, ..warm };

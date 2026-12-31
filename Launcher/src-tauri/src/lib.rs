@@ -22,6 +22,7 @@ mod older;
 mod one_setting;
 mod paths;
 mod picture;
+mod port;
 mod prereqs;
 mod reason;
 mod redact;
@@ -131,9 +132,13 @@ fn view(shared: &Shared) -> View {
     follow_card(&config);
     let mode = launch::mode(&config, specs());
     let presets = presets::status(&config, specs());
+    let ran = *shared.ran.lock().unwrap();
+    let changed = shared.changed.lock().unwrap().clone();
+    let status = shared.status.lock().unwrap().clone();
+    let busy = *shared.busy.lock().unwrap();
     View {
-        ask_run: presets.best.is_some() && *shared.ran.lock().unwrap() == presets.best,
-        run_change: shared.changed.lock().unwrap().clone().filter(|(wish, _)| Some(*wish) == presets.best).map(|(_, text)| text),
+        ask_run: presets.best.is_some() && ran == presets.best,
+        run_change: changed.filter(|(wish, _)| Some(*wish) == presets.best).map(|(_, text)| text),
         title: config::TITLE,
         test_build: config::CHANNEL != "release",
         warnings: warnings(shared),
@@ -151,8 +156,8 @@ fn view(shared: &Shared) -> View {
         dlss_ready: download::streamline_ready(&launch::streamline_dir(&config)),
         ditto_ready: launch::ditto_dir(&config).is_some(),
         dlss5_found: [config.nvidia_dir(), engine::dir(&config.install_dir)].iter().any(|d| d.join("nvngx_dlssnr.dll").is_file()),
-        status: shared.status.lock().unwrap().clone(),
-        busy: *shared.busy.lock().unwrap(),
+        status,
+        busy,
         settings_found: !game_settings::files(&config.data_dir()).is_empty(),
         app_version: update::current(),
         config,
@@ -791,6 +796,9 @@ pub fn own_dlls_only() -> bool {
 }
 
 pub fn run() {
+    if let Some(code) = port::answered() {
+        std::process::exit(code);
+    }
     let play = front::asked_to_play();
     let mut context = tauri::generate_context!();
     if play {
@@ -799,12 +807,18 @@ pub fn run() {
     let _instance = match Config::instance() {
         Ok(lock) => lock,
         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-            if !front::ask_running(play) {
+            if front::benchmark() {
+                front::tell(front::OPEN_BEFORE_BENCHMARK);
+                std::process::exit(1);
+            } else if !front::ask_running(play) {
                 front::tell(front::ALREADY_OPEN);
             }
             return;
         }
-        Err(_) => return front::tell(&front::settings_blocked(&Config::folder())),
+        Err(_) => {
+            front::tell(&front::settings_blocked(&Config::folder()));
+            std::process::exit(1);
+        }
     };
     if tauri::webview_version().is_err() {
         if front::offer(front::NO_WEBVIEW) {

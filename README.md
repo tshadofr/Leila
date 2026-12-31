@@ -16,6 +16,13 @@
   <a href="https://discord.gg/leilamod"><img src="https://img.shields.io/badge/Discord-Join%20the%20Leila%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
+## What is new in v2.5.1
+
+- **Water foam is white again.** It could glow red, most of all at night.
+- **Motion blur** stays off when you turn it off.
+- **Starting from the desktop shortcut** could stop without a window. Fixed.
+- **VIrage benchmark support.** Leila works with VIrage, and mods from a folder named `mods` next to `leila.exe` load by themselves.
+
 ## What is new in v2.5
 
 - **Leila goes Native.** A full new renderer, with more than 250 of the game's shaders rewritten for PC. Native and Classic now live in one launcher, one click apart. Native needs Resizable BAR. Leila starts with Classic as before.

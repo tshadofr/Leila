@@ -380,6 +380,7 @@ fn lowering_impl(h: u64, uint_enabled: bool, water_unwritten: bool) -> Lowering 
     }
 }
 
+pub(super) const WATER_REJECT_BIT: u32 = 1 << 29;
 const WATER_RESOLVE: u64 = 0x9a33_a94e_2820_9a2f;
 const WATER_FALLBACK_LOADS: &[usize] = &[
     0x12244, 0x12294, 0x122d0, 0x12314, 0x1236c, 0x1246c, 0x124bc, 0x124f8, 0x1253c, 0x12594,
@@ -924,6 +925,7 @@ fn rules_digest_with_scoped(
         }
         if water_fallback {
             f.u64(12);
+            f.u32(WATER_REJECT_BIT);
         }
         if let Some((from, to)) = local_wave_body {
             f.u64(13);

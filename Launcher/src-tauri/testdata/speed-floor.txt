@@ -1,6 +1,7 @@
 # default on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -168,6 +169,7 @@ LEILA_DISPLAY_MODE = borderless
 # default on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -331,6 +333,7 @@ LEILA_DISPLAY_MODE = borderless
 # default on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -482,6 +485,7 @@ LEILA_DISPLAY_MODE = borderless
 # default on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -647,6 +651,7 @@ LEILA_DISPLAY_MODE = borderless
 # very-low-memory on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -813,6 +818,7 @@ LEILA_DISPLAY_MODE = borderless
 # very-low-memory on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -975,6 +981,7 @@ LEILA_DISPLAY_MODE = borderless
 # very-low-memory on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -1125,6 +1132,7 @@ LEILA_DISPLAY_MODE = borderless
 # very-low-memory on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -1289,6 +1297,7 @@ LEILA_DISPLAY_MODE = borderless
 # low-memory on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -1455,6 +1464,7 @@ LEILA_DISPLAY_MODE = borderless
 # low-memory on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -1617,6 +1627,7 @@ LEILA_DISPLAY_MODE = borderless
 # low-memory on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -1767,6 +1778,7 @@ LEILA_DISPLAY_MODE = borderless
 # low-memory on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -1931,6 +1943,7 @@ LEILA_DISPLAY_MODE = borderless
 # console on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -2098,6 +2111,7 @@ LEILA_DISPLAY_MODE = borderless
 # console on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -2261,6 +2275,7 @@ LEILA_DISPLAY_MODE = borderless
 # console on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -2412,6 +2427,7 @@ LEILA_DISPLAY_MODE = borderless
 # console on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = 0.5
 untested small_cull_threshold = 1
@@ -2577,6 +2593,7 @@ LEILA_DISPLAY_MODE = borderless
 # slow-processor on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -2744,6 +2761,7 @@ LEILA_DISPLAY_MODE = borderless
 # slow-processor on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -2907,6 +2925,7 @@ LEILA_DISPLAY_MODE = borderless
 # slow-processor on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2
@@ -3058,6 +3077,7 @@ LEILA_DISPLAY_MODE = borderless
 # slow-processor on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 0.5
 untested grass_lod = 0.25
 untested small_cull_threshold = 2

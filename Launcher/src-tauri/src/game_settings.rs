@@ -121,6 +121,7 @@ pub fn engine_values(o: &Options) -> Vec<(&'static str, &'static str, String)> {
     let mut out = vec![
         (u, "volumetrics_raymarch_resolution_unclamped", switch(g.full_volumetrics)),
         ("picture", "gamma", g.gamma.min(30).to_string()),
+        ("picture", "motion_blur", if g.motion_blur { "default" } else { "off" }.into()),
         (u, "object_detail_distance", nearest(g.detail_distance, &distance)),
         (u, "grass_lod", nearest(g.grass, &distance)),
         (u, "small_cull_threshold", nearest(g.small_objects, &[0.0, 0.5, 1.0, 2.0, 4.0])),
@@ -217,6 +218,9 @@ pub fn changed_in_game(data_dir: &Path, o: &Options) -> Option<Options> {
     let mut next = o.clone();
     if let Some(gamma) = crate::engine_ini::changed_by_player(data_dir, "gamma").and_then(|v| v.parse::<u32>().ok()) {
         next.graphics.gamma = gamma.min(30);
+    }
+    if let Some(blur) = crate::engine_ini::changed_by_player(data_dir, "motion_blur") {
+        next.graphics.motion_blur = blur != "off";
     }
     next.graphics.levels = levels_in_menu(data_dir, o);
     for file in files(data_dir) {
@@ -371,6 +375,7 @@ mod tests {
         let got: std::collections::HashMap<&str, String> = engine_values(&o).into_iter().map(|(_, k, v)| (k, v)).collect();
         let measured = [
             ("gamma", "15"),
+            ("motion_blur", "default"),
             ("grass_lod", "0.5"),
             ("small_cull_threshold", "1"),
             ("damage_models_enabled", "on"),
@@ -508,6 +513,8 @@ mod tests {
         let text = std::fs::read_to_string(&ini).unwrap();
         std::fs::write(&ini, text.replace("gamma = 10", "gamma = 12")).unwrap();
         assert_eq!(changed_in_game(&data, &o).unwrap().graphics.gamma, 12);
+        std::fs::write(&ini, text.replace("motion_blur = off", "motion_blur = on")).unwrap();
+        assert!(changed_in_game(&data, &o).unwrap().graphics.motion_blur);
         std::fs::remove_dir_all(data).unwrap();
     }
 

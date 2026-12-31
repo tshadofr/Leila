@@ -296,7 +296,7 @@ pub fn load_mods() {
     if std::env::var("LEILA_NO_MODS").is_ok_and(|v| v.trim() == "1") {
         return;
     }
-    let mut dirs = Vec::new();
+    let mut dirs: Vec<PathBuf> = std::env::var_os("LEILA_MODS_BESIDE").map(PathBuf::from).into_iter().collect();
     if let Ok(exe) = std::env::current_exe() {
         if let Some(bin_dir) = exe.parent() {
             if let Some(root) = bin_dir.parent() {

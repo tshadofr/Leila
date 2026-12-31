@@ -1340,6 +1340,20 @@ pub fn preload_list(each: &mut dyn FnMut(u64, u64)) -> Option<(usize, u64)> {
     make::preload_list(each)
 }
 
+pub use make::Prepared;
+
+pub fn prepared() -> Option<Prepared> {
+    make::prepared()
+}
+
+pub fn preload_failed() -> u64 {
+    make::preload_failed()
+}
+
+pub fn pipeline_work() -> (u64, u64) {
+    (make::waiting(), blobs::compiled())
+}
+
 pub fn save_pipeline_cache() {
     let most = blobs::end_wait_default();
     save_pipeline_cache_within(most);

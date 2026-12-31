@@ -14512,7 +14512,7 @@ impl<'a> Lower<'a> {
                 && super::by_hash::current_lowering().water_fallback
                 && super::by_hash::water_fallback_load(super::by_hash::current_hash(), inst.machine.offset)
             {
-                valid_ray = Some(self.water_ray_valid(src, &mut args)?);
+                valid_ray = Some(self.water_ray_valid(src, &args)?);
             }
             if int_load {
                 let i32t = self.s.t.i32;
@@ -14588,7 +14588,7 @@ impl<'a> Lower<'a> {
         Ok(())
     }
 
-    fn water_ray_valid(&mut self, radiance: &Source, args: &mut [V]) -> Result<V, Why> {
+    fn water_ray_valid(&mut self, radiance: &Source, radiance_args: &[V]) -> Result<V, Why> {
         let Source::Loaded { load, .. } = radiance else {
             return Err("water radiance descriptor");
         };
@@ -14607,12 +14607,15 @@ impl<'a> Lower<'a> {
         let address = self.s.m.bin(c, Bin::Add, base, offset);
         let index = self.heap_slot(RootType::Table, address, false);
         let handle = self.s.heap_handle(c, index, false, false, (2, 0x405));
+        let mut args = radiance_args.to_vec();
         args[0] = handle;
         let ret = self.s.m.named_struct("dx.types.ResRet.i32", vec![self.s.t.i32; 5]);
-        let result = self.s.op(c, "textureLoad.i32", Attr::ReadOnly, ret, 66, args);
+        let result = self.s.op(c, "textureLoad.i32", Attr::ReadOnly, ret, 66, &args);
         let id = self.s.m.extract(c, result, 0);
-        let no_ray = self.s.m.i32(u32::MAX);
-        Ok(self.s.m.cmp(c, pred::NE, id, no_ray))
+        let mask = self.s.m.i32(super::by_hash::WATER_REJECT_BIT);
+        let rejected = self.s.m.bin(c, Bin::And, id, mask);
+        let zero = self.s.m.i32(0);
+        Ok(self.s.m.cmp(c, pred::EQ, rejected, zero))
     }
 
     fn image_load_read_as_int(&self, inst: &Inst) -> bool {

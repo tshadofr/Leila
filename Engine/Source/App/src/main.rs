@@ -66,6 +66,8 @@ mod rage_opt;
 mod reflection_filters;
 #[path = "Commands/run.rs"]
 mod run;
+#[path = "Commands/port.rs"]
+mod port;
 #[path = "Commands/seen_list.rs"]
 mod seen_list;
 #[path = "Commands/shader.rs"]
@@ -134,7 +136,8 @@ static HEAP: leila_gpu::Counting<mimalloc::MiMalloc> = leila_gpu::Counting(mimal
 #[command(
     name = "leila",
     version,
-    about = "Run an Xbox Series title natively on Windows"
+    about = "Run an Xbox Series title natively on Windows",
+    after_help = "With `run` or `play` and the arguments of a real run, instead of starting the game:\n  --port-info     Print the version, the settings and the state of the shaders as JSON\n  --port-prepare  Make every known pipeline and print the progress as JSON"
 )]
 struct Cli {
     #[arg(help = "Display language (e.g. en, de, fr, es, pl, pt-BR, pt-PT, ru, tr, zh-CN, zh-TW, auto)")]
@@ -333,6 +336,19 @@ fn main() -> std::process::ExitCode {
             std::process::exit(code);
         }
     }
+    let (args, ask) = match port::asked(std::env::args_os().collect()) {
+        Ok(found) => found,
+        Err(()) => {
+            eprintln!("Error: --port-info and --port-prepare cannot be used together");
+            return std::process::ExitCode::from(2);
+        }
+    };
+    if let Some(ask) = ask {
+        let mut out = port::Out::take();
+        let code = port_answer(args, ask, &mut out);
+        drop(out);
+        port::leave(code);
+    }
     match real_main() {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
@@ -340,6 +356,35 @@ fn main() -> std::process::ExitCode {
             std::process::ExitCode::FAILURE
         }
     }
+}
+
+fn port_answer(args: Vec<std::ffi::OsString>, ask: port::Ask, out: &mut port::Out) -> i32 {
+    let cli = match Cli::try_parse_from(args) {
+        Ok(cli) => cli,
+        Err(e) => {
+            eprintln!("{}", leila_core::redact::text(&e.to_string()));
+            return 2;
+        }
+    };
+    let of = match &cli.command {
+        Command::Run { exe, console, native, .. } => port::Of { exe, console: *console, native: *native && cfg!(feature = "native") },
+        Command::Play(options) => {
+            play::apply(options);
+            let console = Some(if options.series_s { Console::SeriesS } else { Console::SeriesX });
+            port::Of { exe: &options.exe, console, native: false }
+        }
+        _ => {
+            eprintln!("Error: --port-info and --port-prepare go with `run` or `play`");
+            return 2;
+        }
+    };
+    if !of.exe.is_file() {
+        eprintln!("Error: the game was not found");
+        return 2;
+    }
+    agility::choose();
+    leila_core::logging::init();
+    port::answer(ask, &of, out)
 }
 
 fn real_main() -> Result<()> {

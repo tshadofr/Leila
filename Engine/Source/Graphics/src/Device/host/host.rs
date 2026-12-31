@@ -2742,7 +2742,7 @@ pub(crate) fn host() -> Option<&'static Host> {
             if cfg!(test) {
                 None
             } else {
-                std::process::exit(EXIT_UNSUPPORTED_GPU);
+                leave_unsupported();
             }
         }
         Err(e) => {
@@ -2760,7 +2760,7 @@ pub(crate) fn host() -> Option<&'static Host> {
             if cfg!(test) {
                 None
             } else {
-                std::process::exit(EXIT_UNSUPPORTED_GPU);
+                leave_unsupported();
             }
         }
     })
@@ -3134,7 +3134,7 @@ fn require_shader_caps(device: &ID3D12Device) {
             if cfg!(test) {
                 panic!("host device missing required shader capabilities");
             }
-            std::process::exit(EXIT_UNSUPPORTED_GPU);
+            leave_unsupported();
         }
     }
 }
@@ -3547,12 +3547,25 @@ fn require_ray_queries(device: &ID3D12Device) {
             if cfg!(test) {
                 panic!("host device below DXR tier 1.0");
             }
-            std::process::exit(EXIT_UNSUPPORTED_GPU);
+            leave_unsupported();
         }
     }
 }
 
 const EXIT_UNSUPPORTED_GPU: i32 = 78;
+
+static ON_UNSUPPORTED: std::sync::OnceLock<fn() -> !> = std::sync::OnceLock::new();
+
+pub fn on_unsupported(leave: fn() -> !) {
+    let _ = ON_UNSUPPORTED.set(leave);
+}
+
+fn leave_unsupported() -> ! {
+    match ON_UNSUPPORTED.get() {
+        Some(leave) => leave(),
+        None => std::process::exit(EXIT_UNSUPPORTED_GPU),
+    }
+}
 
 #[cfg(test)]
 #[test]

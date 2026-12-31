@@ -17,13 +17,22 @@ fn plays(args: impl Iterator<Item = std::ffi::OsString>) -> bool {
 }
 
 pub fn asked_to_play() -> bool {
-    plays(std::env::args_os())
+    plays(std::env::args_os()) || benchmark()
+}
+
+fn measures(value: Option<&std::ffi::OsStr>) -> bool {
+    value.and_then(|v| v.to_str()).is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "on" | "yes"))
+}
+
+pub fn benchmark() -> bool {
+    measures(std::env::var_os("VIRAGE_AUTO").as_deref())
 }
 
 pub const NO_WINDOW: &str = "Leila could not open its window.\n\nRestart Windows, then try again. If it happens again, install the newest graphics driver.";
 pub const NO_WEBVIEW: &str = "Windows is missing Microsoft Edge WebView2, a small free part that Leila needs to show its window.\n\nOpen Microsoft's download page now? Install it, then start Leila again.";
 pub const WEBVIEW_PAGE: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
 pub const ALREADY_OPEN: &str = "Leila is already open, but its window did not answer.\n\nWait a moment and try again. If nothing changes, restart Windows.";
+pub const OPEN_BEFORE_BENCHMARK: &str = "Leila is already open, so the benchmark cannot start.\n\nClose Leila, also next to the clock, then start the benchmark again.";
 const STOPPED: &str = "Something went wrong and Leila had to close.\n\nStart it again. If it happens again, restart Windows.";
 
 pub fn settings_blocked(folder: &std::path::Path) -> String {
@@ -127,6 +136,7 @@ mod tests {
     fn only_one_word_is_read_from_the_command_line() {
         let args = |list: &[&str]| plays(list.iter().map(std::ffi::OsString::from));
         assert!(args(&["leila.exe", "--play"]) && args(&["leila.exe", "x", "--play"]));
+        assert!(measures(Some("1".as_ref())) && !measures(Some("0".as_ref())) && !measures(Some("".as_ref())) && !measures(None));
         assert!(!args(&["--play"]) && !args(&["leila.exe"]) && !args(&["leila.exe", "--play=1"]) && !args(&["leila.exe", "--PLAY"]));
     }
 }

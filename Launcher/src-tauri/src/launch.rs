@@ -101,6 +101,7 @@ impl Shared {
         }
         self.cancelled.store(false, Ordering::SeqCst);
         *busy = true;
+        drop(busy);
         *self.ran.lock().unwrap() = None;
         *self.changed.lock().unwrap() = None;
         *self.cut_short.lock().unwrap() = None;
@@ -991,6 +992,32 @@ pub(crate) fn may_ask(cfg: &Config, now: Option<best::Wish>, ran: Option<best::W
     ran.is_some() && ran == now && cfg.run_asked < best::QUESTIONS
 }
 
+pub(crate) fn game_command(cfg: &Config, specs: &system::Specs, exe: &Path, unwritten: Vec<(String, String)>) -> (Command, bool, Option<&'static str>) {
+    let mut cmd = command(cfg, specs, exe);
+    let fit = crate::renderer::fit(specs);
+    let native = crate::renderer::goes(cfg, &fit);
+    if let Some(can) = fit.can {
+        cmd.env("LEILA_NATIVE_CAN", if can { "1" } else { "0" });
+    }
+    if native {
+        let pt = cfg.data_dir().join("pt");
+        if std::fs::create_dir_all(&pt).is_ok() {
+            cmd.env("LEILA_PT_CONFIG", pt.join("pt_lite.ini")).env("LEILA_PT_OUT", pt);
+        }
+    }
+    cmd.env("LEILA_DISCORD_APP_ID", DISCORD_APP);
+    cmd.envs(unwritten);
+    scripts(&mut cmd, std::env::var_os("LEILA_VISE"), std::env::var_os("LEILA_VISE_DIR"), crate::workshop::scripts(cfg));
+    if crate::workshop::all_off(cfg) {
+        cmd.env("LEILA_NO_MODS", "1");
+    }
+    if let Some(mods) = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("mods"))).filter(|mods| mods.is_dir()) {
+        cmd.env("LEILA_MODS_BESIDE", mods);
+    }
+    cmd.envs(crate::renderer::environment(&cfg.options, native, rtx_series(specs).is_some(), &fit));
+    (cmd, native, fit.why)
+}
+
 fn play(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs, game_dir: &Path, unwritten: one_setting::Unwritten) -> Result<(), Failure> {
     let exe = engine::exe(&cfg.install_dir);
     let backup = crate::share::auto_backup(&cfg.data_dir());
@@ -1003,28 +1030,10 @@ fn play(app: &AppHandle, shared: &Shared, cfg: &Config, specs: &system::Specs, g
     }
     let (game_log, log) = log_file(cfg, "game")?;
     let err = log.try_clone().map_err(|e| e.to_string())?;
-    let mut cmd = command(cfg, specs, &exe);
-    let fit = crate::renderer::fit(specs);
-    let native = crate::renderer::goes(cfg, &fit);
-    if let Some(why) = fit.why.filter(|_| !crate::renderer::classic_picked(&cfg.options)) {
+    let (mut cmd, native, why) = game_command(cfg, specs, &exe, unwritten.variables);
+    if let Some(why) = why.filter(|_| !crate::renderer::classic_picked(&cfg.options)) {
         journal::note(&logs, &format!("native engine not started here: {why}"));
     }
-    if let Some(can) = fit.can {
-        cmd.env("LEILA_NATIVE_CAN", if can { "1" } else { "0" });
-    }
-    if native {
-        let pt = cfg.data_dir().join("pt");
-        if std::fs::create_dir_all(&pt).is_ok() {
-            cmd.env("LEILA_PT_CONFIG", pt.join("pt_lite.ini")).env("LEILA_PT_OUT", pt);
-        }
-    }
-    cmd.env("LEILA_DISCORD_APP_ID", DISCORD_APP);
-    cmd.envs(unwritten.variables);
-    scripts(&mut cmd, std::env::var_os("LEILA_VISE"), std::env::var_os("LEILA_VISE_DIR"), crate::workshop::scripts(cfg));
-    if crate::workshop::all_off(cfg) {
-        cmd.env("LEILA_NO_MODS", "1");
-    }
-    cmd.envs(crate::renderer::environment(&cfg.options, native, rtx_series(specs).is_some(), &fit));
     cmd.args(args(cfg, &game_dir.join(GAME_EXE), native)).args(unwritten.args).stdin(Stdio::null()).stdout(Stdio::from(log)).stderr(Stdio::from(err));
     let around = last_run::Around { data: cfg.data_dir(), game: Some(game_dir.into()), mods: crate::workshop::mod_names(cfg) };
     let _hdr = cfg.options.hdr.then(|| hdr::turn_on(&Config::folder(), &exe));
@@ -2172,6 +2181,27 @@ mod tests {
         let old = missed(vec![PathBuf::from(r"\\?\D:\old\data")]);
         assert!(old_saves_missing(&cfg, &old, &shared).unwrap().contains(r"safe in D:\old\data."));
         assert!(old_saves_missing(&cfg, &old, &shared).is_none());
+    }
+
+    #[test]
+    fn a_start_never_waits_with_the_busy_lock_held() {
+        for held in 0..3 {
+            let shared = Arc::new(Shared::default());
+            let ran = (held == 0).then(|| shared.ran.lock().unwrap());
+            let changed = (held == 1).then(|| shared.changed.lock().unwrap());
+            let cut_short = (held == 2).then(|| shared.cut_short.lock().unwrap());
+            let starting = std::thread::spawn({
+                let shared = shared.clone();
+                move || shared.begin()
+            });
+            let until = std::time::Instant::now() + Duration::from_secs(5);
+            while !shared.busy.try_lock().is_ok_and(|busy| *busy) {
+                assert!(std::time::Instant::now() < until, "{held}");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            drop((ran, changed, cut_short));
+            assert!(starting.join().unwrap().is_ok() && shared.begin().is_err());
+        }
     }
 
     #[test]

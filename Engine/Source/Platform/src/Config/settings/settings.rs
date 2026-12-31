@@ -1248,6 +1248,13 @@ pub fn start_on(key: &str) -> bool {
     start_text(key).as_deref() == Some("on")
 }
 
+pub fn rays_as_chosen(path: &Path) {
+    let text = std::fs::read(path).map(|bytes| String::from_utf8_lossy(&bytes).into_owned()).unwrap_or_default();
+    if ray_tracing_off(layer_value_in(&text, "ray_tracing").as_deref()) {
+        leila_gpu::turn_off_inline_rt();
+    }
+}
+
 pub fn load(path: PathBuf) {
     load_file(path.clone());
     let applied = state().as_mut().is_some_and(share::apply_pending);

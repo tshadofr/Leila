@@ -508,6 +508,12 @@ pub fn upgrade(cfg: &mut Config) {
             lower_the_faster(&mut kept.options);
         }
     }
+    if cfg.settings_version < 26 {
+        let ini = crate::engine_ini::read(&cfg.data_dir()).unwrap_or_default();
+        if crate::engine_ini::value_in(&ini, "motion_blur").as_deref() == Some("off") {
+            cfg.options.graphics.motion_blur = false;
+        }
+    }
     cfg.settings_version = cfg.settings_version.max(crate::config::SETTINGS_VERSION);
 }
 
@@ -1306,6 +1312,28 @@ mod tests {
             }
             assert_ne!(pair[0], pair[1]);
         }
+    }
+
+    #[test]
+    fn motion_blur_turned_off_in_the_menu_before_stays_off() {
+        let home = std::env::temp_dir().join(format!("leila-blur-before-{}", std::process::id()));
+        let blur = |line: &str, version: u32| {
+            let mut cfg = Config { install_dir: home.clone(), settings_version: version, ..Default::default() };
+            let at = cfg.data_dir().join("7952987A");
+            std::fs::create_dir_all(&at).unwrap();
+            for name in ["settings.ini", "settings.ini.leila"] {
+                std::fs::write(at.join(name), format!("[picture]\n{line}\n")).unwrap();
+            }
+            upgrade(&mut cfg);
+            crate::game_settings::apply(&cfg.data_dir(), &cfg.options).unwrap();
+            let ini = crate::engine_ini::read(&cfg.data_dir()).unwrap();
+            (cfg.options.graphics.motion_blur, crate::engine_ini::value_in(&ini, "motion_blur").unwrap())
+        };
+        assert_eq!(blur("motion_blur = off", 25), (false, "off".into()));
+        assert_eq!(blur("motion_blur = default", 25), (true, "default".into()));
+        assert_eq!(blur("gamma = 15", 25), (true, "default".into()));
+        assert_eq!(blur("motion_blur = off", crate::config::SETTINGS_VERSION), (true, "default".into()));
+        std::fs::remove_dir_all(home).unwrap();
     }
 
     #[test]

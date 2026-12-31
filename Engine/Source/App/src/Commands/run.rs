@@ -94,6 +94,9 @@ pub fn run(
         Console::SeriesS => leila_hle::console::Console::SeriesS,
     });
     leila_core::say!("console        {}", leila_hle::console::current().name());
+    if execute {
+        crate::port::publish(&settings, console, native);
+    }
     leila_loader::dump_stacks_on_schedule();
     leila_loader::profile_on_schedule();
     leila_hle::cardmem::ask(card_budget.map(|mb| mb << 20));

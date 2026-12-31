@@ -713,7 +713,7 @@ fn short_hash(full: blake3::Hash) -> u64 {
     u64::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7]])
 }
 
-fn hex_u64(v: u64) -> [u8; 16] {
+pub(crate) fn hex_u64(v: u64) -> [u8; 16] {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = [0u8; 16];
     for (i, byte) in v.to_be_bytes().into_iter().enumerate() {
@@ -1234,6 +1234,17 @@ pub(crate) fn read_listed_batched(
         catalog_bytes: shaders_catalog.len() as u64 + list_catalog.len() as u64,
         catalog_mapped: shaders_catalog.mapped() && list_catalog.mapped(),
     })
+}
+
+pub(crate) fn visit_keys(dir: &Path, mut each: impl FnMut(&str, &[(&'static str, u64)], bool)) -> io::Result<()> {
+    let list = Catalog::open(&dir.join(FILE), list_whole)?;
+    let mut states = GraphicsStates::default();
+    visit_listed(list.bytes(), |listed| {
+        let (graphics, described) = listed.graphics_cached(&mut states);
+        let quad = graphics.as_deref().is_some_and(GraphicsState::takes_quad_mask);
+        each(&listed.key_with(described.ok_or("")), listed.shaders(), quad);
+    });
+    Ok(())
 }
 
 #[cfg(test)]

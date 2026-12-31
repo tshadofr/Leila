@@ -435,6 +435,10 @@ pub(crate) fn folder_there() -> bool {
     *THERE.get_or_init(|| store().and_then(|store| store.entries.as_deref()).is_some_and(Path::is_dir))
 }
 
+pub(crate) fn all_on_disk() -> HashSet<String> {
+    entries_dir().map(scan_on_disk).unwrap_or_default()
+}
+
 pub(crate) fn on_disk(name: &str) -> bool {
     store().is_some_and(|store| store.on_disk(name))
 }
@@ -729,6 +733,10 @@ pub(crate) fn in_play_counts() -> (InPlay, InPlay) {
         longest_ms: timed.0[2].load(Relaxed) as f64 / 1e3,
     };
     (one(&COUNTS.in_play_from_blob), one(&COUNTS.in_play_compiled))
+}
+
+pub(crate) fn compiled() -> u64 {
+    COUNTS.without.iter().map(Timed::n).sum()
 }
 
 static REFUSED: Mutex<BTreeMap<i32, u64>> = Mutex::new(BTreeMap::new());

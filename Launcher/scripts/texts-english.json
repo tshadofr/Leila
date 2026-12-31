@@ -63,5 +63,10 @@
  "Leila {0}, engine {1}",
  "MSI Afterburner",
  "Play {0}.lnk",
- "RivaTuner Statistics Server"
+ "RivaTuner Statistics Server",
+ "Leila is already open, so the benchmark cannot start.",
+ "Close Leila, also next to the clock, then start the benchmark again.",
+ "The game is running.",
+ "Add your game folder in Leila first.",
+ "The game engine could not be started."
 ]

@@ -1,6 +1,7 @@
 # console-sharp on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = default
 untested small_cull_threshold = 1
@@ -171,6 +172,7 @@ LEILA_SSR_WAVEWIDE = 1
 # console-sharp on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = default
 untested small_cull_threshold = 1
@@ -336,6 +338,7 @@ LEILA_WATER_CLEAR = 1
 # console-sharp on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = default
 untested small_cull_threshold = 1
@@ -489,6 +492,7 @@ LEILA_WATER_CLEAR = 1
 # console-sharp on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = off
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 1
 untested grass_lod = default
 untested small_cull_threshold = 1
@@ -657,6 +661,7 @@ LEILA_SSR_WAVEWIDE = 1
 # maximum on NVIDIA GeForce RTX 2060 SUPER
 untested volumetrics_raymarch_resolution_unclamped = on
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 2
 untested grass_lod = 2
 untested small_cull_threshold = 0.5
@@ -849,6 +854,7 @@ LEILA_SSR_WAVEWIDE = 1
 # maximum on AMD Radeon RX 9070 XT
 untested volumetrics_raymarch_resolution_unclamped = on
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 2
 untested grass_lod = 2
 untested small_cull_threshold = 0.5
@@ -1036,6 +1042,7 @@ LEILA_WATER_CLEAR = 1
 # maximum on AMD Radeon RX 6600
 untested volumetrics_raymarch_resolution_unclamped = on
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 2
 untested grass_lod = 2
 untested small_cull_threshold = 0.5
@@ -1211,6 +1218,7 @@ LEILA_WATER_CLEAR = 1
 # maximum on Intel Arc A770
 untested volumetrics_raymarch_resolution_unclamped = on
 picture gamma = 15
+picture motion_blur = default
 untested object_detail_distance = 2
 untested grass_lod = 2
 untested small_cull_threshold = 0.5

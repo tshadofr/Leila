@@ -13,6 +13,10 @@ pub(super) fn harmless(stage: &str, hash: &str, error: &str) -> bool {
     stage == "compute" && error.contains("no DXIL part") && NO_DXIL_PART.binary_search(&hash).is_ok()
 }
 
+pub(super) fn never_used(stage: &str, hash: &str) -> bool {
+    stage == "compute" && NO_DXIL_PART.binary_search(&hash).is_ok()
+}
+
 static MET: AtomicU32 = AtomicU32::new(0);
 static SAID: AtomicU32 = AtomicU32::new(0);
 static WAITING: AtomicBool = AtomicBool::new(false);

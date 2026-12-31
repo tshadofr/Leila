@@ -280,7 +280,7 @@ pub const CHANNEL: &str = env!("LEILA_BUILD_CHANNEL");
 pub const PRODUCT: &str = env!("LEILA_PRODUCT");
 pub const TITLE: &str = env!("LEILA_TITLE");
 pub const RELEASE_PRODUCT: &str = "Leila";
-pub const SETTINGS_VERSION: u32 = 25;
+pub const SETTINGS_VERSION: u32 = 26;
 
 pub fn laid_over(shown: &Options, sent: Options, now: &Options) -> Options {
     let value = |o: &Options| serde_json::to_value(o).ok();

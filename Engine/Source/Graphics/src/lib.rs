@@ -374,7 +374,7 @@ pub use host::{
 pub use output_mode::{set_default_present_cap, set_present_size};
 pub use pipeline::host::shadow_coverage_offered;
 pub use cardwindow::hint as card_way_hint;
-pub use host::{card_writes_offered, small_card_window, full_window_helps, nvidia_card, radeon_card, whole_card_written};
+pub use host::{on_unsupported, card_writes_offered, small_card_window, full_window_helps, nvidia_card, radeon_card, whole_card_written};
 pub use latewarp::file_found as frame_warp_file;
 pub use sparse::geometry_whole_offered;
 pub use rt::{allow_no_ray_tracing, host_inline_rt, inline_rt_switched_off, turn_off_inline_rt};

@@ -13,7 +13,7 @@ const IDENTITY: usize = 32;
 const HEADER: usize = MAGIC.len() + IDENTITY;
 const RECORD: usize = 32;
 
-const RUNTIME_ONLY: [&str; 707] = [
+const RUNTIME_ONLY: [&str; 708] = [
     "LEILA_CULL_CORNERS",
     "LEILA_D3D12_DRED",
     "LEILA_MENU_PAINT_THREADS",
@@ -95,6 +95,7 @@ const RUNTIME_ONLY: [&str; 707] = [
     "LEILA_FLIP_HOLD",
     "LEILA_OPT_RECORD_PRIORITY",
     "LEILA_PRELOAD_CORES",
+    "LEILA_MODS_BESIDE",
     "LEILA_PRELOAD",
     "LEILA_KEEP_GRAPHICS_PIPELINES",
     "LEILA_KEEP_DRAWN_PIPELINES",
